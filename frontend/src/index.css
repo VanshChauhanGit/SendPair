@@ -1,0 +1,193 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+/* Custom utility classes for consistent crisp borders and cards */
+@layer components {
+  .sp-card {
+    @apply rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/70;
+  }
+  .sp-input {
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500;
+  }
+  .sp-label {
+    @apply mb-1.5 block text-xs font-medium text-slate-600 dark:text-zinc-400;
+  }
+  .sp-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .sp-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800;
+  }
+  .sp-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/70;
+  }
+}
+
+/* ── 3D Landing Page Animations ──────────────────────────────────────────── */
+.sp-perspective {
+  perspective: 1400px;
+}
+
+.sp-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.sp-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(91, 77, 245, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 77, 245, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .sp-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(139, 130, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 130, 255, 0.07) 1px, transparent 1px);
+}
+
+@keyframes sp-float {
+  0%, 100% {
+    transform: translateY(0px) translateZ(var(--z, 0px));
+  }
+  50% {
+    transform: translateY(-12px) translateZ(var(--z, 0px));
+  }
+}
+
+@keyframes sp-float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotateZ(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotateZ(1.5deg);
+  }
+}
+
+@keyframes sp-spin-3d {
+  0% {
+    transform: rotateX(72deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+
+@keyframes sp-spin-3d-rev {
+  0% {
+    transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateX(68deg) rotateY(18deg) rotateZ(0deg);
+  }
+}
+
+@keyframes sp-pulse-glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes sp-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-sp-float {
+  animation: sp-float 5.5s ease-in-out infinite;
+}
+
+.animate-sp-float-delayed {
+  animation: sp-float 6.8s ease-in-out 1.2s infinite;
+}
+
+.animate-sp-float-slow {
+  animation: sp-float-slow 8s ease-in-out infinite;
+}
+
+.animate-sp-orbit {
+  animation: sp-spin-3d 22s linear infinite;
+}
+
+.animate-sp-orbit-rev {
+  animation: sp-spin-3d-rev 28s linear infinite;
+}
+
+.animate-sp-pulse-glow {
+  animation: sp-pulse-glow 5s ease-in-out infinite;
+}
+
+.animate-sp-marquee {
+  animation: sp-marquee 30s linear infinite;
+}
+
+.animate-sp-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* 3D card tilt on hover */
+.sp-tilt-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  transform-style: preserve-3d;
+}
+
+.sp-tilt-card:hover {
+  transform: perspective(1000px) rotateX(3deg) rotateY(-3deg) translateY(-6px);
+}
+
+/* Staggered analytics bar grow animation */
+@keyframes sp-bar-grow {
+  0% {
+    transform: scaleY(0);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.sp-bar-grow {
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+
+.sp-bar-grow-active {
+  animation: sp-bar-grow 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-sp-float,
+  .animate-sp-float-delayed,
+  .animate-sp-float-slow,
+  .animate-sp-orbit,
+  .animate-sp-orbit-rev,
+  .animate-sp-pulse-glow,
+  .animate-sp-marquee {
+    animation: none !important;
+  }
+}
+
