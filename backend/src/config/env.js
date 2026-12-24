@@ -44,9 +44,12 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error('❌ Invalid environment configuration:');
-  for (const issue of parsed.error.issues) {
-    console.error(`  - ${issue.path.join('.')}: ${issue.message}`);
+  const summary = parsed.error.issues
+    .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+    .join('; ');
+  console.error('❌ Invalid environment configuration:', summary);
+  if (process.env.VERCEL) {
+    throw new Error(`Invalid environment configuration: ${summary}`);
   }
   process.exit(1);
 }

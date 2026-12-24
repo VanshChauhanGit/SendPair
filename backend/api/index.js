@@ -1,11 +1,13 @@
-import mongoose from 'mongoose';
-import { connectDB } from '../src/config/db.js';
-import { createApp } from '../src/app.js';
-
 let appInstance = null;
 let dbPromise = null;
 
 async function ensureInitialized() {
+  const [{ default: mongoose }, { connectDB }, { createApp }] = await Promise.all([
+    import('mongoose'),
+    import('../src/config/db.js'),
+    import('../src/app.js'),
+  ]);
+
   if (mongoose.connection.readyState !== 1) {
     if (!dbPromise) {
       dbPromise = connectDB().catch((err) => {
@@ -23,6 +25,18 @@ async function ensureInitialized() {
 }
 
 export default async function handler(req, res) {
-  const app = await ensureInitialized();
-  return app(req, res);
+  try {
+    const app = await ensureInitialized();
+    return app(req, res);
+  } catch (err) {
+    console.error('Vercel function error:', err);
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        error: err.message || 'Server initialization failed',
+        code: 'FUNCTION_INIT_ERROR',
+      })
+    );
+  }
 }
