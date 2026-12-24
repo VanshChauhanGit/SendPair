@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthPage } from './pages/AuthPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { LandingPage } from './pages/LandingPage';
+import { PrivacyPage, TermsPage } from './pages/LegalPages';
 import { OverviewPage } from './pages/OverviewPage';
 import { MailboxesPage } from './pages/MailboxesPage';
 import { ApiKeysPage } from './pages/ApiKeysPage';
@@ -43,6 +44,8 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/landing" element={<LandingPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <AuthPage />} />
       <Route path="/signup" element={user ? <Navigate to="/" replace /> : <AuthPage />} />

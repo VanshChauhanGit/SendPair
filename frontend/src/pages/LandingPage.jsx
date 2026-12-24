@@ -791,6 +791,12 @@ export function LandingPage() {
             <a href="#api" className="hover:text-slate-900 dark:hover:text-white">
               API
             </a>
+            <Link to="/privacy" className="hover:text-slate-900 dark:hover:text-white">
+              Privacy
+            </Link>
+            <Link to="/terms" className="hover:text-slate-900 dark:hover:text-white">
+              Terms
+            </Link>
             <Link to="/login" className="hover:text-slate-900 dark:hover:text-white">
               Log in
             </Link>
