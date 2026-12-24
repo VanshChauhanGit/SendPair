@@ -140,14 +140,14 @@ export function LogsPage() {
                       {formatDateTime(em.createdAt)}
                     </td>
                     <td className="px-5 py-3 text-right" onClick={(e) => e.stopPropagation()}>
-                      {em.status === 'failed' && (
+                      {(em.status === 'failed' || em.status === 'queued') && (
                         <button
                           type="button"
                           onClick={() => handleRetry(em._id)}
                           className="sp-btn-secondary px-2.5 py-1 text-[11px]"
                         >
                           <RotateCcw className="h-3 w-3" />
-                          Retry
+                          {em.status === 'queued' ? 'Send Now' : 'Retry'}
                         </button>
                       )}
                     </td>

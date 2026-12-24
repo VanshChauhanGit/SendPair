@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { EmailLog, Mailbox, Suppression, Template } from '../models/index.js';
 import { AppError } from '../utils/errors.js';
-import { enqueueEmailJob } from '../services/queue/emailQueue.js';
+import { processEmailDelivery } from '../services/queue/emailProcessor.js';
 import { dispatchWebhookEvent } from '../services/queue/webhookDispatcher.js';
 import { renderTemplateString } from '../services/email/templateRenderer.js';
 import { markdownToHtml } from '../services/email/markdownToHtml.js';
@@ -198,11 +198,6 @@ async function queueEmailForWorkspace({ workspace, apiKey, body, idempotencyKey 
     metadata: body.metadata || {},
   });
 
-  await enqueueEmailJob({
-    emailLogId: String(emailLog._id),
-    attachments,
-  });
-
   await dispatchWebhookEvent(workspace._id, 'email.queued', {
     email_id: String(emailLog._id),
     mailbox_id: String(mailbox._id),
@@ -214,11 +209,26 @@ async function queueEmailForWorkspace({ workspace, apiKey, body, idempotencyKey 
     metadata: emailLog.metadata,
   });
 
-  return {
-    emailLog,
-    duplicate: false,
-    suppressedSkipped: Array.from(suppressedSet),
-  };
+  try {
+    const result = await processEmailDelivery({
+      emailLogId: String(emailLog._id),
+      attachments,
+      attemptNumber: 1,
+      maxAttempts: 1,
+    });
+    return {
+      emailLog: result.emailLog,
+      duplicate: false,
+      suppressedSkipped: Array.from(suppressedSet),
+    };
+  } catch {
+    const updated = await EmailLog.findById(emailLog._id);
+    return {
+      emailLog: updated || emailLog,
+      duplicate: false,
+      suppressedSkipped: Array.from(suppressedSet),
+    };
+  }
 }
 
 export async function sendPublicEmail(req, res) {
@@ -357,23 +367,26 @@ export async function retryEmail(req, res) {
   email.errorCode = null;
   await email.save();
 
-  await enqueueEmailJob({ emailLogId: String(email._id), attachments: [] });
-
-  await dispatchWebhookEvent(req.workspace._id, 'email.queued', {
-    email_id: String(email._id),
-    mailbox_id: String(email.mailboxId),
-    from: email.fromEmail,
-    to: email.to,
-    subject: email.subject,
-    status: 'queued',
-    retry: true,
-  });
-
-  res.status(202).json({
-    id: email._id,
-    status: 'queued',
-    message: 'Email re-queued for delivery',
-  });
+  try {
+    const result = await processEmailDelivery({
+      emailLogId: String(email._id),
+      attachments: [],
+      attemptNumber: (email.attempts || 0) + 1,
+      maxAttempts: (email.attempts || 0) + 1,
+    });
+    return res.json({
+      id: result.emailLog._id,
+      status: result.emailLog.status,
+      latencyMs: result.latencyMs,
+      message: 'Email delivered',
+    });
+  } catch (err) {
+    return res.status(502).json({
+      id: email._id,
+      status: 'failed',
+      error: err.message,
+    });
+  }
 }
 
 export async function listPublicMailboxes(req, res) {
