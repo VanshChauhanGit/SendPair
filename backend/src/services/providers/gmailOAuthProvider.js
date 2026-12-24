@@ -210,11 +210,13 @@ export class GmailOAuthProvider {
       };
     } catch (err) {
       const status = err?.code || err?.response?.status;
-      if (status === 401 || status === 403 || err?.message?.includes('invalid_grant')) {
+      const detail =
+        err?.response?.data?.error?.message || err?.message || 'Permission denied';
+      if (status === 401 || status === 403 || detail.includes('invalid_grant')) {
         throw new PermanentProviderError(
-          'Gmail OAuth permission denied or token revoked. Please reconnect your Gmail account.',
+          `Gmail OAuth error (${status || 'auth'}): ${detail}`,
           'GMAIL_AUTH_REVOKED',
-          String(status)
+          String(status || 'auth')
         );
       }
       throw new TransientProviderError(
